@@ -1,6 +1,7 @@
 ﻿require('dotenv').config(); // <-- IMPORTANTE: Dotenv SIEMPRE al principio
 
 const express = require('express');
+const axios = require('axios');
 const session = require('express-session');
 const passport = require('passport');
 const DiscordStrategy = require('passport-discord').Strategy;
@@ -174,6 +175,31 @@ app.get('/api/games', (req, res) => {
         console.error(e);
         res.status(500).json({ error: 'Database error' });
     }
+});
+
+
+// Ruta de Estadísticas del Dashboard
+app.get('/dashboard/stats', async (req, res) => {
+    if (!req.user) return res.redirect('/');
+    
+    // Cogemos el primer servidor donde el usuario es Admin
+    const guild = req.user.guilds.find(g => (g.permissions & 0x8) === 0x8);
+    if (!guild) return res.redirect('/dashboard');
+
+    let stats = { memberCount: 0, openTickets: 0, autoresponders: 0 };
+
+    try {
+        // Petición a la API del bot
+        const response = await axios.get(`http://localhost:3001/api/stats/${guild.id}`);
+        if (response.data.success) {
+            stats = response.data.data;
+        }
+    } catch (error) {
+        console.error("Error al conectar con la API del bot:", error.message);
+        // Si falla, mostramos los datos en 0
+    }
+
+    res.render('dashboard-stats', { user: req.user, guild, stats });
 });
 
 app.listen(PORT, () => {
