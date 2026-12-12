@@ -15,12 +15,12 @@
         <!-- Formulario para añadir juego -->
         <div class="bg-[#0c0c0e] border border-white/10 rounded-xl p-6 mb-10">
             <h2 class="text-lg font-semibold mb-4">Add New Game</h2>
-            <form action="/admin/api/games/add" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" name="title" placeholder="Game Title" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
-                <input type="text" name="creator" placeholder="Creator (e.g. Bot_5321)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
-                <input type="url" name="image_url" placeholder="Image URL (thumbnail)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
-                <input type="url" name="game_link" placeholder="Roblox Game Link" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
-                <select name="status" class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+            <form id="addGameForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="text" id="title" placeholder="Game Title" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="text" id="creator" placeholder="Creator (e.g. Bot_5321)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="url" id="image_url" placeholder="Image URL (thumbnail)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="url" id="game_link" placeholder="Roblox Game Link" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <select id="status" class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
                     <option value="Active">Active</option>
                     <option value="In Development">In Development</option>
                     <option value="Coming Soon">Coming Soon</option>
@@ -40,26 +40,68 @@
                         <th class="px-6 py-4 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-white/5">
-                    <% games.forEach(game => { %>
-                        <tr class="hover:bg-white/5">
-                            <td class="px-6 py-4 flex items-center gap-3">
-                                <img src="<%= game.image_url %>" class="w-12 h-8 object-cover rounded">
-                                <span class="font-medium text-white"><%= game.title %></span>
-                            </td>
-                            <td class="px-6 py-4 text-gray-400"><%= game.creator %></td>
-                            <td class="px-6 py-4"><span class="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded"><%= game.status %></span></td>
-                            <td class="px-6 py-4 text-right">
-                                <form action="/admin/api/games/delete/<%= game.id %>" method="POST" class="inline">
-                                    <button class="text-red-500 hover:text-red-400 text-xs font-medium">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <% }) %>
-                    <% if(games.length === 0) { %><tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No games added yet.</td></tr><% } %>
+                <tbody id="gamesTable" class="divide-y divide-white/5">
+                    <!-- Se llena con JS -->
                 </tbody>
             </table>
         </div>
     </div>
+
+    <script>
+        async function loadGames() {
+            const res = await fetch('/admin/api/games');
+            const games = await res.json();
+            const tbody = document.getElementById('gamesTable');
+            
+            if (games.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No games added yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = games.map(game => `
+                <tr class="hover:bg-white/5">
+                    <td class="px-6 py-4 flex items-center gap-3">
+                        <img src="${game.image_url}" class="w-12 h-8 object-cover rounded">
+                        <span class="font-medium text-white">${game.title}</span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-400">${game.creator}</td>
+                    <td class="px-6 py-4"><span class="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded">${game.status}</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="deleteGame(${game.id})" class="text-red-500 hover:text-red-400 text-xs font-medium">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('addGameForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const creator = document.getElementById('creator').value;
+            const image_url = document.getElementById('image_url').value;
+            const game_link = document.getElementById('game_link').value;
+            const status = document.getElementById('status').value;
+
+            const res = await fetch('/admin/api/games/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, creator, image_url, game_link, status })
+            });
+
+            if (res.ok) {
+                e.target.reset();
+                loadGames();
+            } else {
+                alert('Error adding game');
+            }
+        });
+
+        async function deleteGame(id) {
+            if (!confirm('Delete this game?')) return;
+            await fetch(`/admin/api/games/delete/${id}`, { method: 'POST' });
+            loadGames();
+        }
+
+        loadGames();
+    </script>
 </body>
 </html>
