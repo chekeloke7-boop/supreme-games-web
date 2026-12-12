@@ -38,7 +38,7 @@ passport.use(new DiscordStrategy({
     clientID: process.env.CLIENT_ID,
     clientSecret: process.env.CLIENT_SECRET,
     callbackURL: process.env.CALLBACK_URL || "http://localhost:3000/auth/callback",
-    scope: ['identify']
+    scope: ['identify', 'guilds']
 }, (accessToken, refreshToken, profile, cb) => {
     return cb(null, profile);
 }));
