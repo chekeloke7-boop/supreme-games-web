@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Games | SUPREME GAMES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#050505] text-white p-10 min-h-screen">
+    <div class="max-w-5xl mx-auto">
+        <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-6">
+            <h1 class="text-2xl font-bold">Manage Games</h1>
+            <a href="/admin" class="text-sm text-purple-400 hover:text-purple-300">&larr; Back to Dashboard</a>
+        </div>
+
+        <!-- Formulario para añadir juego -->
+        <div class="bg-[#0c0c0e] border border-white/10 rounded-xl p-6 mb-10">
+            <h2 class="text-lg font-semibold mb-4">Add New Game</h2>
+            <form action="/admin/api/games/add" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="text" name="title" placeholder="Game Title" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="text" name="creator" placeholder="Creator (e.g. Bot_5321)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="url" name="image_url" placeholder="Image URL (thumbnail)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="url" name="game_link" placeholder="Roblox Game Link" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <select name="status" class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                    <option value="Active">Active</option>
+                    <option value="In Development">In Development</option>
+                    <option value="Coming Soon">Coming Soon</option>
+                </select>
+                <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg px-4 py-2 text-sm">Add Game</button>
+            </form>
+        </div>
+
+        <!-- Lista de juegos -->
+        <div class="bg-[#0c0c0e] border border-white/10 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-white/5 text-gray-400 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-4">Game</th>
+                        <th class="px-6 py-4">Creator</th>
+                        <th class="px-6 py-4">Status</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    <% games.forEach(game => { %>
+                        <tr class="hover:bg-white/5">
+                            <td class="px-6 py-4 flex items-center gap-3">
+                                <img src="<%= game.image_url %>" class="w-12 h-8 object-cover rounded">
+                                <span class="font-medium text-white"><%= game.title %></span>
+                            </td>
+                            <td class="px-6 py-4 text-gray-400"><%= game.creator %></td>
+                            <td class="px-6 py-4"><span class="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded"><%= game.status %></span></td>
+                            <td class="px-6 py-4 text-right">
+                                <form action="/admin/api/games/delete/<%= game.id %>" method="POST" class="inline">
+                                    <button class="text-red-500 hover:text-red-400 text-xs font-medium">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                    <% if(games.length === 0) { %><tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No games added yet.</td></tr><% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

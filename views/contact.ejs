@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact | SUPREME GAMES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #09090b; color: #ededed; font-family: 'Inter', sans-serif; }
+        .bg-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px); mask-image: radial-gradient(circle at center, black 30%, transparent 90%); }
+        .input-field { background-color: #0c0c0e; border: 1px solid rgba(255, 255, 255, 0.08); color: white; }
+        .input-field:focus { outline: none; border-color: #8b5cf6; }
+    </style>
+</head>
+<body class="min-h-screen relative flex flex-col">
+    <div class="absolute inset-0 bg-grid pointer-events-none"></div>
+    <nav class="fixed w-full z-50 top-0 bg-[#09090b]/85 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3">
+                <img src="/assets/logo.png" class="h-8 w-auto">
+                <span class="text-sm font-bold tracking-widest text-white uppercase">Supreme Games</span>
+            </a>
+            <div class="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-gray-400">
+                <a href="/games" class="hover:text-purple-400 transition-colors">Games</a>
+                <a href="/staff" class="hover:text-purple-400 transition-colors">Staff</a>
+                <a href="/contact" class="text-purple-400">Contact</a>
+            </div>
+            <a href="/" class="text-xs font-semibold uppercase tracking-widest text-gray-400 hover:text-white transition-colors">&larr; Back to Home</a>
+        </div>
+    </nav>
+    <main class="flex-grow pt-32 pb-24 px-6 relative z-10 flex justify-center">
+        <div class="w-full max-w-lg">
+            <h1 class="text-3xl font-bold text-white mb-2 text-center">Get in Touch</h1>
+            <p class="text-gray-400 mb-8 text-center text-sm">Send us a message and we'll get back to you.</p>
+            <form id="contactForm" class="space-y-4">
+                <div><label class="block text-xs font-medium text-gray-400 mb-1.5 uppercase">Name</label><input type="text" name="name" required class="w-full input-field rounded-lg px-4 py-3 text-sm"></div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1.5 uppercase">Email</label><input type="email" name="email" required class="w-full input-field rounded-lg px-4 py-3 text-sm"></div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1.5 uppercase">Subject</label><input type="text" name="subject" required class="w-full input-field rounded-lg px-4 py-3 text-sm"></div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1.5 uppercase">Message</label><textarea name="message" required rows="4" class="w-full input-field rounded-lg px-4 py-3 text-sm"></textarea></div>
+                <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3.5 rounded-lg mt-2">Send Message</button>
+            </form>
+            <div id="statusMessage" class="mt-4 text-center text-sm hidden"></div>
+        </div>
+    </main>
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button'); const status = document.getElementById('statusMessage');
+            btn.innerText = "Sending..."; btn.disabled = true;
+            const data = Object.fromEntries(new FormData(e.target).entries());
+            try {
+                const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if ((await res.json()).success) { status.className = "mt-4 text-center text-sm text-green-400"; status.innerText = "✅ Sent."; status.classList.remove('hidden'); e.target.reset(); }
+                else throw new Error();
+            } catch (err) { status.className = "mt-4 text-center text-sm text-red-400"; status.innerText = "❌ Error."; status.classList.remove('hidden'); }
+            finally { btn.innerText = "Send Message"; btn.disabled = false; }
+        });
+    </script>
+</body>
+</html>

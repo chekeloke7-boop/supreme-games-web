@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Access | SUPREME GAMES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #050505; color: #ededed; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+        .bg-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px); mask-image: radial-gradient(circle at center, black 20%, transparent 80%); -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 80%); }
+        
+        .glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 60%); filter: blur(60px); z-index: 0; pointer-events: none; }
+        
+        .glass-card { background: rgba(12, 12, 14, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        .input-field { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); color: white; transition: all 0.3s ease; }
+        .input-field:focus { outline: none; border-color: #8b5cf6; box-shadow: 0 0 15px rgba(139, 92, 246, 0.3); background: rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center relative">
+    <div class="absolute inset-0 bg-grid pointer-events-none"></div>
+    <div class="glow"></div>
+
+    <div class="w-full max-w-sm relative z-10 px-6 animate-up">
+        <div class="text-center mb-10">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center font-bold text-white text-2xl mx-auto mb-4 shadow-lg shadow-purple-500/30">
+                S
+            </div>
+            <h1 class="text-2xl font-bold text-white tracking-tight">Admin Access</h1>
+            <p class="text-xs text-gray-500 mt-2">Enter your password to continue</p>
+        </div>
+
+        <% if (error) { %>
+            <div class="bg-red-500/10 border border-red-500/20 text-red-400 text-xs p-3 rounded-lg mb-4 text-center font-medium">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <form action="/admin/login" method="POST" class="glass-card rounded-2xl p-6 space-y-5">
+            <div>
+                <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Password</label>
+                <input type="password" name="password" required class="w-full input-field rounded-xl px-4 py-3 text-sm" placeholder="••••••••">
+            </div>
+            <button type="submit" class="w-full bg-white text-black hover:bg-gray-200 font-semibold py-3 rounded-xl transition-all text-sm mt-2">
+                Login
+            </button>
+        </form>
+
+        <div class="text-center mt-6">
+            <a href="/" class="text-[10px] font-semibold text-gray-500 hover:text-white uppercase tracking-wider transition-colors">&larr; Back to Website</a>
+        </div>
+    </div>
+</body>
+</html>

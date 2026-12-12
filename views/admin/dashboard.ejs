@@ -1,0 +1,144 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | SUPREME GAMES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #050505; color: #ededed; font-family: 'Inter', sans-serif; }
+        .tab-active { background-color: rgba(139, 92, 246, 0.1); color: #a78bfa; border-bottom: 2px solid #8b5cf6; }
+    </style>
+</head>
+<body class="min-h-screen p-6 md:p-10">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8 border-b border-white/5 pb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Admin Dashboard</h1>
+                <p class="text-sm text-gray-500">Manage your submissions</p>
+            </div>
+            <div class="flex items-center gap-4"><a href="/" class="text-sm text-purple-400 hover:text-purple-300">Website</a><a href="/admin/logout" class="text-sm text-red-400 hover:text-red-300">Logout</a></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex space-x-1 border-b border-white/5 mb-6">
+            <button onclick="switchTab('support')" id="tab-support" class="px-6 py-3 text-sm font-medium tab-active">Support</button>
+            <button onclick="switchTab('collabs')" id="tab-collabs" class="px-6 py-3 text-sm font-medium text-gray-400 hover:text-white">Collaborations</button>
+            <button onclick="switchTab('acquisitions')" id="tab-acquisitions" class="px-6 py-3 text-sm font-medium text-gray-400 hover:text-white">Acquisitions</button>
+            <button onclick="switchTab('contacts')" id="tab-contacts" class="px-6 py-3 text-sm font-medium text-gray-400 hover:text-white">Contacts</button>
+        </div>
+
+        <!-- Contenedor de Tablas -->
+        <div id="view-support" class="bg-[#0c0c0e] border border-white/5 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-white/5 text-gray-400 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4">Name</th>
+                        <th class="px-6 py-4">Subject</th>
+                        <th class="px-6 py-4">Message</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    <% support.forEach(item => { %>
+                        <tr class="hover:bg-white/5">
+                            <td class="px-6 py-4 text-gray-500"><%= new Date(item.created_at).toLocaleDateString() %></td>
+                            <td class="px-6 py-4 text-white"><%= item.name %></td>
+                            <td class="px-6 py-4 text-gray-300"><%= item.subject %></td>
+                            <td class="px-6 py-4 text-gray-500 truncate max-w-xs"><%= item.description %></td>
+                        </tr>
+                    <% }) %>
+                    <% if(support.length === 0) { %><tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No support requests yet.</td></tr><% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="view-collabs" class="hidden bg-[#0c0c0e] border border-white/5 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-white/5 text-gray-400 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4">Name</th>
+                        <th class="px-6 py-4">Specialty</th>
+                        <th class="px-6 py-4">Message</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    <% collabs.forEach(item => { %>
+                        <tr class="hover:bg-white/5">
+                            <td class="px-6 py-4 text-gray-500"><%= new Date(item.created_at).toLocaleDateString() %></td>
+                            <td class="px-6 py-4 text-white"><%= item.name %> (@<%= item.roblox_user %>)</td>
+                            <td class="px-6 py-4 text-gray-300"><%= item.specialty %></td>
+                            <td class="px-6 py-4 text-gray-500 truncate max-w-xs"><%= item.message %></td>
+                        </tr>
+                    <% }) %>
+                    <% if(collabs.length === 0) { %><tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No collaborations yet.</td></tr><% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="view-acquisitions" class="hidden bg-[#0c0c0e] border border-white/5 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-white/5 text-gray-400 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4">Game</th>
+                        <th class="px-6 py-4">Price</th>
+                        <th class="px-6 py-4">Link</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    <% acquisitions.forEach(item => { %>
+                        <tr class="hover:bg-white/5">
+                            <td class="px-6 py-4 text-gray-500"><%= new Date(item.created_at).toLocaleDateString() %></td>
+                            <td class="px-6 py-4 text-white"><%= item.game_name %></td>
+                            <td class="px-6 py-4 text-gray-300"><%= item.price %></td>
+                            <td class="px-6 py-4 text-gray-500 truncate max-w-xs"><a href="<%= item.game_link %>" target="_blank" class="text-purple-400 hover:underline">View Game</a></td>
+                        </tr>
+                    <% }) %>
+                    <% if(acquisitions.length === 0) { %><tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No game acquisitions yet.</td></tr><% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="view-contacts" class="hidden bg-[#0c0c0e] border border-white/5 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-white/5 text-gray-400 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4">Name</th>
+                        <th class="px-6 py-4">Subject</th>
+                        <th class="px-6 py-4">Message</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    <% contacts.forEach(item => { %>
+                        <tr class="hover:bg-white/5">
+                            <td class="px-6 py-4 text-gray-500"><%= new Date(item.created_at).toLocaleDateString() %></td>
+                            <td class="px-6 py-4 text-white"><%= item.name %></td>
+                            <td class="px-6 py-4 text-gray-300"><%= item.subject %></td>
+                            <td class="px-6 py-4 text-gray-500 truncate max-w-xs"><%= item.message %></td>
+                        </tr>
+                    <% }) %>
+                    <% if(contacts.length === 0) { %><tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No contact messages yet.</td></tr><% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            ['support', 'collabs', 'acquisitions', 'contacts'].forEach(t => {
+                document.getElementById('view-' + t).classList.add('hidden');
+                document.getElementById('tab-' + t).classList.remove('tab-active');
+                document.getElementById('tab-' + t).classList.add('text-gray-400');
+            });
+            document.getElementById('view-' + tab).classList.remove('hidden');
+            document.getElementById('tab-' + tab).classList.add('tab-active');
+            document.getElementById('tab-' + tab).classList.remove('text-gray-400');
+        }
+    </script>
+</body>
+</html>
+

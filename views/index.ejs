@@ -1,0 +1,344 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPREME GAMES | We Create Experiences</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #050505; color: #ededed; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; scroll-behavior: smooth; }
+        
+        .bg-text { position: absolute; font-size: 15vw; font-weight: 900; color: rgba(255, 255, 255, 0.02); line-height: 0.8; letter-spacing: -0.05em; user-select: none; pointer-events: none; z-index: 0; }
+
+        .btn-editorial { background: transparent; border: 1px solid rgba(139, 92, 246, 0.5); color: white; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .btn-editorial::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #8b5cf6; transform: scaleX(0); transform-origin: right; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: -1; }
+        .btn-editorial:hover::before { transform: scaleX(1); transform-origin: left; }
+        .btn-editorial:hover { border-color: #8b5cf6; }
+
+        .game-image-container { position: relative; overflow: hidden; border-radius: 1rem; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .game-image-container img { transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+        .game-image-container:hover img { transform: scale(1.05); }
+        .game-image-container::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,5,0.95) 0%, transparent 60%); }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.1s; } .delay-2 { transition-delay: 0.2s; } .delay-3 { transition-delay: 0.3s; } .delay-4 { transition-delay: 0.4s; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+    <div class="bg-text top-20 -left-10 hidden md:block">SUPREME</div>
+    <div class="bg-text bottom-20 -right-10 hidden md:block">GAMES</div>
+
+    <nav class="w-full fixed top-0 z-50 h-20 flex items-center justify-between px-8 md:px-12 border-b border-white/5 bg-[#050505]/80 backdrop-blur-md">
+        <a href="/" class="flex items-center gap-3">
+            <img src="/assets/logo.png" class="h-7 w-auto">
+            <span class="text-sm font-bold tracking-widest text-white uppercase">Supreme Games</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-gray-400">
+            <a href="#about" class="hover:text-purple-400 transition-colors">About</a>
+            <a href="/games" class="hover:text-purple-400 transition-colors">Games</a>
+            <a href="/staff" class="hover:text-purple-400 transition-colors">Team</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <% if (user) { %>
+                <div class="flex items-center gap-3 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors cursor-pointer group">
+                    <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png" class="w-6 h-6 rounded-full">
+                    <span class="text-sm font-medium text-white"><%= user.username %></span>
+                    <a href="/auth/logout" class="text-[10px] text-red-400 hover:text-red-300 ml-2 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider font-bold">Logout</a>
+                </div>
+            <% } else { %>
+                <a href="/auth/discord" class="text-xs font-semibold uppercase tracking-widest text-gray-400 hover:text-white transition-colors">Login</a>
+            <% } %>
+            <a href="/admin" class="text-xs font-semibold uppercase tracking-widest bg-white text-black px-5 py-2 rounded hover:bg-gray-200 transition-colors">Admin</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-20 flex flex-col relative z-10">
+        
+        <!-- Hero Split-Screen -->
+        <div class="flex flex-col md:flex-row min-h-[80vh] border-b border-white/5">
+            <div class="w-full md:w-1/2 flex flex-col justify-center px-8 md:px-16 py-16 md:py-0">
+                <div class="max-w-md">
+                    <p class="text-purple-500 font-mono text-xs mb-4 tracking-wider">// ROBLOX DEVELOPMENT STUDIO</p>
+                    <h1 class="text-4xl md:text-6xl font-black text-white leading-[1.05] mb-6 tracking-tight">
+                        WE BUILD<br/>DIGITAL<br/>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-indigo-500">WORLDS.</span>
+                    </h1>
+                    <p class="text-gray-400 text-base mb-8 leading-relaxed">
+                        Supreme Games is an independent studio pushing the limits of what's possible on the Roblox platform.
+                    </p>
+                    <div class="flex items-center gap-5">
+                        <a href="/games" class="btn-editorial px-6 py-3 rounded-none font-semibold text-xs uppercase tracking-wider">View Projects</a>
+                        <a href="#about" class="text-xs text-gray-400 hover:text-white transition-colors uppercase tracking-wider font-semibold">Learn More &darr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full md:w-1/2 p-6 md:p-10 md:border-l border-white/5 flex items-center justify-center bg-[#0a0a0a]">
+                <a href="https://www.roblox.com/games/103504733802638/" target="_blank" class="w-full max-w-lg">
+                    <div class="game-image-container aspect-video w-full group">
+                        <img src="https://tr.rbxcdn.com/180DAY-7e00488b28dcdd677d46044536b84ae1/768/432/Image/Webp/noFilter" alt="Feed a Clown" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 left-0 p-6 z-10 w-full flex justify-between items-end">
+                            <div>
+                                <span class="text-[10px] font-bold text-purple-400 uppercase tracking-widest bg-purple-500/20 px-2 py-0.5 rounded mb-2 inline-block">Featured Game</span>
+                                <h2 class="text-2xl font-bold text-white mb-1">Feed a Clown</h2>
+                                <p class="text-xs text-gray-400">by Bot_5321</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center group-hover:bg-purple-600 transition-colors">
+                                <svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        
+    <!-- Discord Community Widget -->
+    <section class="py-24 w-full bg-[#050505] border-t border-white/5 relative z-10">
+        <div class="max-w-4xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-12">
+            
+            <!-- Texto izquierda -->
+            <div class="w-full md:w-1/2 text-center md:text-left">
+                <h2 class="text-3xl font-bold text-white mb-4 tracking-tight">Join our Community</h2>
+                <p class="text-gray-400 text-base mb-6 leading-relaxed">
+                    Connect with other players, get the latest updates, and participate in exclusive events. We are waiting for you!
+                </p>
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <a href="https://discord.gg/NQbEkjUHNh" target="_blank" class="bg-[#5865F2] hover:bg-[#4752c4] text-white px-6 py-3 rounded-lg font-semibold text-sm transition-colors flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                        Join Discord Server
+                    </a>
+                </div>
+            </div>
+
+            <!-- Widget derecha -->
+            <div class="w-full md:w-1/2 flex justify-center md:justify-end">
+                <iframe src="https://discord.com/widget?id=1526326258152243313&theme=dark" 
+                        width="350" 
+                        height="450" 
+                        allowtransparency="true" 
+                        frameborder="0" 
+                        sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                        class="rounded-2xl shadow-2xl border border-white/10 bg-[#2b2d31]">
+                </iframe>
+            </div>
+
+        </div>
+    </section>
+<!-- CTA Section (Debajo del Hero) -->
+        <section class="py-24 w-full bg-[#050505] border-b border-white/5 relative z-10">
+            <div class="max-w-4xl mx-auto px-6 text-center reveal">
+                <h2 class="text-3xl md:text-5xl font-black text-white mb-6 tracking-tight">Ready to create something amazing?</h2>
+                <p class="text-gray-400 mb-10 max-w-xl mx-auto text-lg">Whether you want to join our team or have a project in mind, we'd love to hear from you.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="/collaborations" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3.5 rounded-lg font-semibold text-sm transition-colors shadow-lg shadow-purple-500/20">Work With Us</a>
+                    <a href="/contact" class="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-8 py-3.5 rounded-lg font-semibold text-sm transition-colors">Contact Us</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <div class="py-16 border-b border-white/5 bg-[#0a0a0a] w-full">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div class="reveal"><p class="text-3xl md:text-4xl font-black text-white mb-1">1</p><p class="text-[10px] font-medium text-gray-500 uppercase tracking-widest">Active Game</p></div>
+                    <div class="reveal delay-1"><p class="text-3xl md:text-4xl font-black text-white mb-1">5</p><p class="text-[10px] font-medium text-gray-500 uppercase tracking-widest">Team Members</p></div>
+                    <div class="reveal delay-2"><p class="text-3xl md:text-4xl font-black text-white mb-1">2026</p><p class="text-[10px] font-medium text-gray-500 uppercase tracking-widest">Founded</p></div>
+                    <div class="reveal delay-3"><p class="text-3xl md:text-4xl font-black text-white mb-1">100%</p><p class="text-[10px] font-medium text-gray-500 uppercase tracking-widest">Passion</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Section -->
+        <section id="about" class="py-24 w-full bg-[#050505]">
+            <div class="max-w-6xl mx-auto px-8 md:px-16">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-10 reveal">
+                    <div class="md:col-span-4">
+                        <h2 class="text-xs font-bold text-purple-500 uppercase tracking-widest mb-3">01 // Our Mission</h2>
+                        <h3 class="text-2xl font-bold text-white leading-tight">Redefining the standard of Roblox experiences.</h3>
+                    </div>
+                    <div class="md:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <p class="text-sm text-gray-400 leading-relaxed mb-4">We are a small, dedicated team of developers passionate about the Roblox platform. Our goal is to deliver polished, fun, and technically impressive games.</p>
+                            <p class="text-sm text-gray-400 leading-relaxed">Whether it's scripting, building, or UI design, we focus on the details that make a game feel complete and enjoyable for players.</p>
+                        </div>
+                        <div class="border-l border-white/10 pl-6 space-y-5">
+                            <div><h4 class="text-white font-medium text-sm mb-1">Development</h4><p class="text-xs text-gray-500">Luau, systems design, and backend integration.</p></div>
+                            <div><h4 class="text-white font-medium text-sm mb-1">Design</h4><p class="text-xs text-gray-500">Level design, UI/UX, and player experience.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq" class="py-24 w-full bg-[#0a0a0a] border-t border-white/5">
+            <div class="max-w-3xl mx-auto px-6">
+                <div class="text-center mb-12 reveal">
+                    <h2 class="text-2xl font-bold text-white mb-3">Frequently Asked Questions</h2>
+                    <p class="text-sm text-gray-400">Everything you need to know about Supreme Games.</p>
+                </div>
+                <div class="space-y-4">
+                    <div class="bg-[#050505] border border-white/5 rounded-xl overflow-hidden reveal delay-1">
+                        <button onclick="toggleFaq(1)" class="w-full flex items-center justify-between p-5 text-left hover:bg-white/5 transition-colors">
+                            <span class="font-medium text-white text-sm">How can I join the Supreme Games team?</span>
+                            <span id="icon-1" class="text-purple-500 text-xl font-light transition-transform duration-300">+</span>
+                        </button>
+                        <div id="content-1" class="hidden px-5 pb-5 text-sm text-gray-400">You can apply through our "Collaborations" page. We are always looking for talented developers, builders, and UI designers. Make sure to include your portfolio!</div>
+                    </div>
+                    <div class="bg-[#050505] border border-white/5 rounded-xl overflow-hidden reveal delay-2">
+                        <button onclick="toggleFaq(2)" class="w-full flex items-center justify-between p-5 text-left hover:bg-white/5 transition-colors">
+                            <span class="font-medium text-white text-sm">Can I buy one of your games?</span>
+                            <span id="icon-2" class="text-purple-500 text-xl font-light transition-transform duration-300">+</span>
+                        </button>
+                        <div id="content-2" class="hidden px-5 pb-5 text-sm text-gray-400">We are open to game acquisition proposals. If you have a project you'd like us to purchase or collaborate on, please submit it through our "Game Acquisitions" page.</div>
+                    </div>
+                    <div class="bg-[#050505] border border-white/5 rounded-xl overflow-hidden reveal delay-3">
+                        <button onclick="toggleFaq(3)" class="w-full flex items-center justify-between p-5 text-left hover:bg-white/5 transition-colors">
+                            <span class="font-medium text-white text-sm">How do I report a bug or get support?</span>
+                            <span id="icon-3" class="text-purple-500 text-xl font-light transition-transform duration-300">+</span>
+                        </button>
+                        <div id="content-3" class="hidden px-5 pb-5 text-sm text-gray-400">If you encounter an issue in one of our games, please use the "Support Center" to submit a detailed report. Our team will get back to you within 24 hours.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+    
+</main>
+
+    <script>
+        function toggleFaq(id) {
+            const content = document.getElementById('content-' + id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(45deg)';
+                icon.classList.add('text-purple-400');
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+                icon.classList.remove('text-purple-400');
+            }
+        }
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            revealElements.forEach((el) => {
+                if (el.getBoundingClientRect().top < windowHeight - 100) el.classList.add('active');
+            });
+        };
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+    </script>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-white/5 bg-[#050505] pt-16 pb-8 z-10 relative">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                
+                <!-- Marca -->
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="/assets/logo.png" alt="Supreme Games Logo" class="h-7 w-auto">
+                        <span class="text-sm font-bold tracking-widest text-white uppercase">Supreme Games</span>
+                    </div>
+                    <p class="text-xs text-gray-500 leading-relaxed pr-4">
+                        Independent Roblox development studio focused on creating engaging, high-quality experiences for the community.
+                    </p>
+                </div>
+
+                <!-- Product -->
+                <div>
+                    <h4 class="text-[10px] font-bold text-gray-300 uppercase tracking-wider mb-4">Product</h4>
+                    <ul class="space-y-2 text-xs text-gray-500">
+                        <li><a href="/games" class="hover:text-purple-400 transition-colors">Games</a></li>
+                        <li><a href="/staff" class="hover:text-white transition-colors">Staff Team</a></li>
+                        <li><a href="/contact" class="hover:text-white transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div>
+                    <h4 class="text-[10px] font-bold text-gray-300 uppercase tracking-wider mb-4">Resources</h4>
+                    <ul class="space-y-2 text-xs text-gray-500">
+                        <li><a href="/support" class="hover:text-white transition-colors">Support Center</a></li>
+                        <li><a href="/collaborations" class="hover:text-white transition-colors">Collaborations</a></li>
+                        <li><a href="/acquisitions" class="hover:text-white transition-colors">Game Acquisitions</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h4 class="text-[10px] font-bold text-gray-300 uppercase tracking-wider mb-4">Legal</h4>
+                    <ul class="space-y-2 text-xs text-gray-500">
+                        <li><a href="/terms" class="hover:text-white transition-colors">Terms of Service</a></li>
+                        <li><a href="/privacy" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="/cookies" class="hover:text-white transition-colors">Cookie Policy</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between text-[10px] text-gray-600">
+                <p>&copy; 2026 Supreme Games. All rights reserved.</p>
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <span class="flex items-center">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2"></span> 
+                        All systems operational
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+<script>
+        async function loadGames() {
+            try {
+                const res = await fetch('/api/games');
+                const games = await res.json();
+                const grid = document.getElementById('games-grid');
+                
+                if (games.length === 0) {
+                    grid.innerHTML = '<p class="text-sm text-gray-500 col-span-3 text-center">No games added yet. Check back soon!</p>';
+                    return;
+                }
+
+                grid.innerHTML = games.map(game => `
+                    <a href="${game.game_link}" target="_blank" class="group block bg-[#050505] border border-white/5 rounded-xl overflow-hidden hover:border-purple-500/30 transition-all">
+                        <div class="h-32 overflow-hidden relative">
+                            <img src="${game.image_url}" alt="${game.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-md text-[10px] font-bold text-purple-300 px-2 py-1 rounded">${game.status}</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="text-white font-semibold mb-1">${game.title}</h3>
+                            <p class="text-xs text-gray-500 mb-3">by ${game.creator}</p>
+                            <span class="text-xs text-purple-400 group-hover:text-purple-300">Play on Roblox &rarr;</span>
+                        </div>
+                    </a>
+                `).join('');
+            } catch (e) {
+                console.error("Error loading games:", e);
+            }
+        }
+
+        // Cargar juegos al cargar la página
+        loadGames();
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
