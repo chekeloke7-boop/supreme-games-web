@@ -93,7 +93,7 @@ app.get('/auth/logout', (req, res) => { req.logout(() => res.redirect('/')); });
 // ==========================================
 app.get('/api/games', (req, res) => {
     try {
-        const games = db.execute("SELECT * FROM games ORDER BY created_at DESC").then(r => r.rows);
+        const games = db.prepare("SELECT * FROM games ORDER BY created_at DESC").all().then(r => r.rows);
         res.json(games);
     } catch (e) {
         console.error(e);
@@ -107,7 +107,7 @@ app.get('/api/games', (req, res) => {
 app.post('/api/support', async (req, res) => {
     const { name, email, subject, category, description } = req.body;
     try {
-        db.execute({ sql: "INSERT INTO support (name, email, subject, category, description) VALUES (?, ?, ?, ?, ?)", args: [name, email, subject, category, description] });
+        db.prepare("INSERT INTO support (name, email, subject, category, description) VALUES (?, ?, ?, ?, ?)").run(name, email, subject, category, description);
         await sendNotification('Support Request', { Name: name, Email: email, Subject: subject, Category: category, Description: description });
         res.status(200).json({ success: true, message: 'Support request sent.' });
     } catch (e) {
@@ -118,7 +118,7 @@ app.post('/api/support', async (req, res) => {
 app.post('/api/collaboration', async (req, res) => {
     const { name, roblox_user, email, specialty, experience, portfolio, message } = req.body;
     try {
-        db.execute({ sql: "INSERT INTO collaborations (name, roblox_user, email, specialty, experience, portfolio, message) VALUES (?, ?, ?, ?, ?, ?, ?)", args: [name, roblox_user, email, specialty, experience, portfolio, message] });
+        db.prepare("INSERT INTO collaborations (name, roblox_user, email, specialty, experience, portfolio, message) VALUES (?, ?, ?, ?, ?, ?, ?)").run(name, roblox_user, email, specialty, experience, portfolio, message);
         await sendNotification('Collaboration Request', { Name: name, Roblox: roblox_user, Email: email, Specialty: specialty, Experience: experience, Portfolio: portfolio, Message: message });
         res.status(200).json({ success: true, message: 'Collaboration request sent.' });
     } catch (e) {
@@ -129,7 +129,7 @@ app.post('/api/collaboration', async (req, res) => {
 app.post('/api/acquisition', async (req, res) => {
     const { game_name, game_link, roblox_user, description, price, reason, email } = req.body;
     try {
-        db.execute({ sql: "INSERT INTO acquisitions (game_name, game_link, roblox_user, description, price, reason, email) VALUES (?, ?, ?, ?, ?, ?, ?)", args: [game_name, game_link, roblox_user, description, price, reason, email] });
+        db.prepare("INSERT INTO acquisitions (game_name, game_link, roblox_user, description, price, reason, email) VALUES (?, ?, ?, ?, ?, ?, ?)").run(game_name, game_link, roblox_user, description, price, reason, email);
         await sendNotification('Game Acquisition Proposal', { Game: game_name, Link: game_link, Roblox: roblox_user, Price: price, Reason: reason, Email: email });
         res.status(200).json({ success: true, message: 'Proposal sent.' });
     } catch (e) {
@@ -140,7 +140,7 @@ app.post('/api/acquisition', async (req, res) => {
 app.post('/api/contact', async (req, res) => {
     const { name, email, subject, message } = req.body;
     try {
-        db.execute({ sql: "INSERT INTO contacts (name, email, subject, message) VALUES (?, ?, ?, ?)", args: [name, email, subject, message] });
+        db.prepare("INSERT INTO contacts (name, email, subject, message) VALUES (?, ?, ?, ?)").run(name, email, subject, message);
         await sendNotification('Contact Message', { Name: name, Email: email, Subject: subject, Message: message });
         res.status(200).json({ success: true, message: 'Message sent.' });
     } catch (e) {
@@ -183,10 +183,10 @@ app.use('/admin', (req, res, next) => {
 // ADMIN: DASHBOARD Y GESTIÓN DE JUEGOS
 // ==========================================
 app.get('/admin', (req, res) => {
-    const support = db.execute("SELECT * FROM support ORDER BY created_at DESC").then(r => r.rows);
-    const collabs = db.execute("SELECT * FROM collaborations ORDER BY created_at DESC").then(r => r.rows);
-    const acquisitions = db.execute("SELECT * FROM acquisitions ORDER BY created_at DESC").then(r => r.rows);
-    const contacts = db.execute("SELECT * FROM contacts ORDER BY created_at DESC").then(r => r.rows);
+    const support = db.prepare("SELECT * FROM support ORDER BY created_at DESC").all().then(r => r.rows);
+    const collabs = db.prepare("SELECT * FROM collaborations ORDER BY created_at DESC").all().then(r => r.rows);
+    const acquisitions = db.prepare("SELECT * FROM acquisitions ORDER BY created_at DESC").all().then(r => r.rows);
+    const contacts = db.prepare("SELECT * FROM contacts ORDER BY created_at DESC").all().then(r => r.rows);
     res.render('admin/dashboard', { support, collabs, acquisitions, contacts });
 });
 
@@ -196,7 +196,7 @@ app.get('/admin/games', (req, res) => {
 
 app.get('/admin/api/games', (req, res) => {
     try {
-        const games = db.execute("SELECT * FROM games ORDER BY created_at DESC").then(r => r.rows);
+        const games = db.prepare("SELECT * FROM games ORDER BY created_at DESC").all().then(r => r.rows);
         res.json(games);
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -206,7 +206,7 @@ app.get('/admin/api/games', (req, res) => {
 app.post('/admin/api/games/add', (req, res) => {
     const { title, creator, image_url, game_link, status } = req.body;
     try {
-        db.execute({ sql: "INSERT INTO games (title, creator, image_url, game_link, status) VALUES (?, ?, ?, ?, ?)", args: [title, creator, image_url, game_link, status] });
+        db.prepare("INSERT INTO games (title, creator, image_url, game_link, status) VALUES (?, ?, ?, ?, ?)").run(title, creator, image_url, game_link, status);
         res.json({ success: true });
     } catch (e) {
         console.error(e);
@@ -216,7 +216,7 @@ app.post('/admin/api/games/add', (req, res) => {
 
 app.post('/admin/api/games/delete/:id', (req, res) => {
     try {
-        db.execute({ sql: "DELETE FROM games WHERE id = ?", args: [req.params.id] });
+        db.prepare("DELETE FROM games WHERE id = ?").run(req.params.id);
         res.json({ success: true });
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -232,7 +232,7 @@ app.post('/admin/api/games/delete/:id', (req, res) => {
 // ==========================================
 app.get('/api/staff', (req, res) => {
     try {
-        const staff = db.execute("SELECT * FROM staff ORDER BY id ASC").then(r => r.rows);
+        const staff = db.prepare("SELECT * FROM staff ORDER BY id ASC").all().then(r => r.rows);
         res.json(staff);
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -246,7 +246,7 @@ app.get('/admin/staff', (req, res) => {
 app.get('/admin/api/staff', (req, res) => {
     if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
     try {
-        const staff = db.execute("SELECT * FROM staff ORDER BY id ASC").then(r => r.rows);
+        const staff = db.prepare("SELECT * FROM staff ORDER BY id ASC").all().then(r => r.rows);
         res.json(staff);
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -257,7 +257,7 @@ app.post('/admin/api/staff/add', (req, res) => {
     if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
     const { name, username, role, avatar_url } = req.body;
     try {
-        db.execute({ sql: "INSERT INTO staff (name, username, role, avatar_url) VALUES (?, ?, ?, ?)", args: [name, username, role, avatar_url] });
+        db.prepare("INSERT INTO staff (name, username, role, avatar_url) VALUES (?, ?, ?, ?)").run(name, username, role, avatar_url);
         res.json({ success: true });
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -267,7 +267,7 @@ app.post('/admin/api/staff/add', (req, res) => {
 app.post('/admin/api/staff/delete/:id', (req, res) => {
     if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
     try {
-        db.execute({ sql: "DELETE FROM staff WHERE id = ?", args: [req.params.id] });
+        db.prepare("DELETE FROM staff WHERE id = ?").run(req.params.id);
         res.json({ success: true });
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -278,7 +278,7 @@ app.post('/admin/api/staff/update-role/:id', (req, res) => {
     if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
     const { role } = req.body;
     try {
-        db.execute({ sql: "UPDATE staff SET role = ? WHERE id = ?", args: [role, req.params.id] });
+        db.prepare("UPDATE staff SET role = ? WHERE id = ?").run(role, req.params.id);
         res.json({ success: true });
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -288,5 +288,6 @@ app.post('/admin/api/staff/update-role/:id', (req, res) => {
 app.listen(PORT, () => {
     console.log(`🚀 Supreme Games Web running on http://localhost:${PORT}`);
 });
+
 
 
