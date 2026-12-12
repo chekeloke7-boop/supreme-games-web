@@ -19,7 +19,7 @@
                 <input type="text" id="name" placeholder="Display Name" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
                 <input type="text" id="username" placeholder="Discord Username (@)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
                 <input type="text" id="role" placeholder="Role (e.g. Founder)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
-                <input type="url" id="avatar_url" placeholder="Avatar Image URL" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="url" id="avatar_url" placeholder="Avatar Image URL (Optional)" class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
                 <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg px-4 py-2 text-sm col-span-1 md:col-span-2">Add Member</button>
             </form>
         </div>
@@ -81,6 +81,7 @@
             const username = document.getElementById('username').value;
             const role = document.getElementById('role').value;
             const avatar_url = document.getElementById('avatar_url').value;
+            if (!avatar_url) avatar_url = 'https://cdn.discordapp.com/embed/avatars/0.png';
 
             const res = await fetch('/admin/api/staff/add', {
                 method: 'POST',
@@ -115,3 +116,4 @@
     </script>
 </body>
 </html>
+
