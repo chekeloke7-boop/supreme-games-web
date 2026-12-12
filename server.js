@@ -6,21 +6,23 @@ const passport = require('passport');
 const DiscordStrategy = require('passport-discord').Strategy;
 const bcrypt = require('bcryptjs');
 const path = require('path');
-const axios = require('axios');
 const db = require('./db');
 const { sendNotification } = require('./mailer');
+require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Configuración base
+// ==========================================
+// CONFIGURACIÓN BASE
+// ==========================================
 app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // ==========================================
-// SESIÓN Y PASSPORT
+// SESIÓN Y AUTENTICACIÓN (DISCORD)
 // ==========================================
 app.use(session({
     secret: process.env.SESSION_SECRET || 'supersecretkey',
@@ -35,30 +37,44 @@ passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
 
 passport.use(new DiscordStrategy({
-    clientID: process.env.CLIENT_ID,
-    clientSecret: process.env.CLIENT_SECRET,
-    callbackURL: process.env.CALLBACK_URL || "http://localhost:3000/auth/callback",
-    scope: ['identify', 'guilds']
+    clientID: process.env.DISCORD_CLIENT_ID,
+    clientSecret: process.env.DISCORD_CLIENT_SECRET,
+    callbackURL: "http://localhost:3000/auth/discord/callback",
+    scope: ['identify']
 }, (accessToken, refreshToken, profile, cb) => {
     return cb(null, profile);
 }));
 
-// Middleware de usuario global
 app.use((req, res, next) => {
     res.locals.user = req.user || null;
     next();
 });
 
 // ==========================================
-// RUTAS DE LA WEB
+// CREACIÓN DE TABLAS EN LA BASE DE DATOS
+// ==========================================
+db.exec(`
+  CREATE TABLE IF NOT EXISTS games (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT,
+    creator TEXT,
+    image_url TEXT,
+    game_link TEXT,
+    status TEXT DEFAULT 'Active',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
+// ==========================================
+// RUTAS PÚBLICAS
 // ==========================================
 app.get('/', (req, res) => res.render('index'));
-app.get('/games', (req, res) => res.render('games'));
 app.get('/contact', (req, res) => res.render('contact'));
 app.get('/support', (req, res) => res.render('support'));
 app.get('/collaborations', (req, res) => res.render('collaborations'));
 app.get('/acquisitions', (req, res) => res.render('acquisitions'));
 app.get('/staff', (req, res) => res.render('staff'));
+app.get('/games', (req, res) => res.render('games'));
 
 // Rutas Legales
 app.get('/terms', (req, res) => res.render('terms'));
@@ -66,70 +82,33 @@ app.get('/privacy', (req, res) => res.render('privacy'));
 app.get('/cookies', (req, res) => res.render('cookies'));
 
 // ==========================================
-// RUTAS DE AUTENTICACIÓN (DISCORD)
+// RUTAS DE AUTENTICACIÓN
 // ==========================================
 app.get('/auth/discord', passport.authenticate('discord'));
-
-// Acepta tanto /auth/discord/callback como /auth/callback
-app.get(['/auth/discord/callback', '/auth/callback'], 
-    passport.authenticate('discord', { failureRedirect: '/' }), 
-    (req, res) => res.redirect('/dashboard') // Redirige al dashboard tras loguearse
-);
-
-app.get('/auth/logout', (req, res) => { 
-    req.logout(() => res.redirect('/')); 
-});
+app.get('/auth/discord/callback', passport.authenticate('discord', { failureRedirect: '/' }), (req, res) => res.redirect('/'));
+app.get('/auth/logout', (req, res) => { req.logout(() => res.redirect('/')); });
 
 // ==========================================
-// RUTAS DEL DASHBOARD
+// API DE JUEGOS (Para la web pública)
 // ==========================================
-app.get('/dashboard', (req, res) => {
-    if (!req.user) return res.redirect('/auth/discord');
-    const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
-    res.render('dashboard', { user: req.user, guilds: adminGuilds });
-});
-
-app.get('/dashboard/stats', async (req, res) => {
-    if (!req.user) return res.redirect('/');
-    
-    const guild = req.user.guilds.find(g => (g.permissions & 0x8) === 0x8);
-    if (!guild) return res.redirect('/dashboard');
-
-    let stats = { memberCount: 0, openTickets: 0, autoresponders: 0 };
-
+app.get('/api/games', (req, res) => {
     try {
-        const response = await axios.get(`https://discord.com/api/v10/guilds/${guild.id}?with_counts=true`, {
-            headers: {
-                Authorization: `Bot ${process.env.DISCORD_TOKEN}`
-            }
-        });
-        
-        stats.memberCount = response.data.approximate_member_count || guild.memberCount || 0;
-        stats.openTickets = 0; 
-        stats.autoresponders = 0;
-    } catch (error) {
-        console.error("Error al consultar la API de Discord:", error.message);
-        stats.memberCount = guild.memberCount || 0; 
+        const games = db.prepare('SELECT * FROM games ORDER BY created_at DESC').all();
+        res.json(games);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Database error' });
     }
-
-    res.render('dashboard-stats', { user: req.user, guild, stats });
-});
-
-app.get('/dashboard/settings', (req, res) => {
-    if (!req.user) return res.redirect('/');
-    const guild = req.user.guilds.find(g => (g.permissions & 0x8) === 0x8);
-    if (!guild) return res.redirect('/dashboard');
-    res.render('dashboard-settings', { user: req.user, guild, managerRoles: [] });
 });
 
 // ==========================================
-// RUTAS POST (FORMULARIOS)
+// FORMULARIOS (POST)
 // ==========================================
 app.post('/api/support', async (req, res) => {
     const { name, email, subject, category, description } = req.body;
     try {
         db.prepare('INSERT INTO support (name, email, subject, category, description) VALUES (?, ?, ?, ?, ?)').run(name, email, subject, category, description);
-        if (sendNotification) await sendNotification('Support Request', { Name: name, Email: email, Subject: subject, Category: category, Description: description });
+        await sendNotification('Support Request', { Name: name, Email: email, Subject: subject, Category: category, Description: description });
         res.status(200).json({ success: true, message: 'Support request sent.' });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error saving request.' });
@@ -140,7 +119,7 @@ app.post('/api/collaboration', async (req, res) => {
     const { name, roblox_user, email, specialty, experience, portfolio, message } = req.body;
     try {
         db.prepare('INSERT INTO collaborations (name, roblox_user, email, specialty, experience, portfolio, message) VALUES (?, ?, ?, ?, ?, ?, ?)').run(name, roblox_user, email, specialty, experience, portfolio, message);
-        if (sendNotification) await sendNotification('Collaboration Request', { Name: name, Roblox: roblox_user, Email: email, Specialty: specialty, Experience: experience, Portfolio: portfolio, Message: message });
+        await sendNotification('Collaboration Request', { Name: name, Roblox: roblox_user, Email: email, Specialty: specialty, Experience: experience, Portfolio: portfolio, Message: message });
         res.status(200).json({ success: true, message: 'Collaboration request sent.' });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error saving request.' });
@@ -151,7 +130,7 @@ app.post('/api/acquisition', async (req, res) => {
     const { game_name, game_link, roblox_user, description, price, reason, email } = req.body;
     try {
         db.prepare('INSERT INTO acquisitions (game_name, game_link, roblox_user, description, price, reason, email) VALUES (?, ?, ?, ?, ?, ?, ?)').run(game_name, game_link, roblox_user, description, price, reason, email);
-        if (sendNotification) await sendNotification('Game Acquisition Proposal', { Game: game_name, Link: game_link, Roblox: roblox_user, Price: price, Reason: reason, Email: email });
+        await sendNotification('Game Acquisition Proposal', { Game: game_name, Link: game_link, Roblox: roblox_user, Price: price, Reason: reason, Email: email });
         res.status(200).json({ success: true, message: 'Proposal sent.' });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error saving proposal.' });
@@ -162,7 +141,7 @@ app.post('/api/contact', async (req, res) => {
     const { name, email, subject, message } = req.body;
     try {
         db.prepare('INSERT INTO contacts (name, email, subject, message) VALUES (?, ?, ?, ?)').run(name, email, subject, message);
-        if (sendNotification) await sendNotification('Contact Message', { Name: name, Email: email, Subject: subject, Message: message });
+        await sendNotification('Contact Message', { Name: name, Email: email, Subject: subject, Message: message });
         res.status(200).json({ success: true, message: 'Message sent.' });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error sending message.' });
@@ -170,9 +149,9 @@ app.post('/api/contact', async (req, res) => {
 });
 
 // ==========================================
-// AUTENTICACIÓN DE ADMIN
+// ADMIN: LOGIN Y PROTECCIÓN
 // ==========================================
-const ADMIN_PASSWORD_HASH = bcrypt.hashSync("adminpanelsupreme1609", 10);
+const ADMIN_PASSWORD_HASH = bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'admin123', 10);
 
 app.get('/admin/login', (req, res) => {
     if (req.session.isAdmin) return res.redirect('/admin');
@@ -194,19 +173,15 @@ app.get('/admin/logout', (req, res) => {
     res.redirect('/');
 });
 
-// Middleware para proteger /admin
 app.use('/admin', (req, res, next) => {
     if (req.path === '/login' || req.path === '/logout') return next();
     if (req.session.isAdmin) return next();
     res.redirect('/admin/login');
 });
 
-app.get('/admin/games', (req, res) => {
-    if (!req.session.isAdmin) return res.redirect('/admin/login');
-    const games = db.prepare('SELECT * FROM games ORDER BY created_at DESC').all();
-    res.render('admin/games', { games });
-});
-
+// ==========================================
+// ADMIN: DASHBOARD Y GESTIÓN DE JUEGOS
+// ==========================================
 app.get('/admin', (req, res) => {
     const support = db.prepare('SELECT * FROM support ORDER BY created_at DESC').all();
     const collabs = db.prepare('SELECT * FROM collaborations ORDER BY created_at DESC').all();
@@ -215,18 +190,42 @@ app.get('/admin', (req, res) => {
     res.render('admin/dashboard', { support, collabs, acquisitions, contacts });
 });
 
-// API para obtener juegos
-app.get('/api/games', (req, res) => {
+app.get('/admin/games', (req, res) => {
+    res.render('admin/games');
+});
+
+app.get('/admin/api/games', (req, res) => {
     try {
         const games = db.prepare('SELECT * FROM games ORDER BY created_at DESC').all();
         res.json(games);
+    } catch (e) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
+app.post('/admin/api/games/add', (req, res) => {
+    const { title, creator, image_url, game_link, status } = req.body;
+    try {
+        db.prepare('INSERT INTO games (title, creator, image_url, game_link, status) VALUES (?, ?, ?, ?, ?)').run(title, creator, image_url, game_link, status);
+        res.json({ success: true });
     } catch (e) {
         console.error(e);
         res.status(500).json({ error: 'Database error' });
     }
 });
 
+app.post('/admin/api/games/delete/:id', (req, res) => {
+    try {
+        db.prepare('DELETE FROM games WHERE id = ?').run(req.params.id);
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
+// ==========================================
+// INICIO DEL SERVIDOR
+// ==========================================
 app.listen(PORT, () => {
     console.log(`🚀 Supreme Games Web running on http://localhost:${PORT}`);
 });
-
