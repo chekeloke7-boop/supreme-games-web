@@ -285,9 +285,23 @@ app.post('/admin/api/staff/update-role/:id', (req, res) => {
     }
 });
 
+
+// --- CAPTURADOR DE ERRORES (Para depurar en Render) ---
+app.use((err, req, res, next) => {
+    console.error("🚨 ERROR REAL:", err.stack);
+    res.status(500).send(`
+        <div style="background-color: #000; color: #fff; padding: 20px; font-family: monospace;">
+            <h1 style="color: #ff0000;">Error en el servidor</h1>
+            <p><strong>Mensaje:</strong> ${err.message}</p>
+            <pre style="background: #111; padding: 10px; overflow-x: auto;">${err.stack}</pre>
+        </div>
+    `);
+});
+
 app.listen(PORT, () => {
     console.log(`🚀 Supreme Games Web running on http://localhost:${PORT}`);
 });
+
 
 
 
