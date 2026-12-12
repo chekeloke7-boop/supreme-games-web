@@ -31,36 +31,48 @@
         <div class="max-w-4xl mx-auto">
             <h1 class="text-4xl font-bold text-white mb-4 text-center">Creator & Staff</h1>
             <p class="text-gray-400 mb-16 text-center">The dedicated team behind Supreme Games.</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-[#0c0c0e] border border-white/5 rounded-2xl p-6 flex items-center gap-5">
-                    <img src="https://cdn.discordapp.com/avatars/1410290664251461753/f350c599cc68aee8e02415c5ac8b24a8.webp?size=128" class="w-16 h-16 rounded-full border-2 border-purple-500">
-                    <div><h3 class="text-lg font-bold text-white">imkodaaa</h3><p class="text-xs text-gray-500 mb-1">@SCPGAMERR</p><span class="text-[10px] font-bold text-purple-300 bg-purple-500/20 px-2 py-1 rounded">Founder</span></div>
-                </div>
-                <div class="bg-[#0c0c0e] border border-white/5 rounded-2xl p-6 flex items-center gap-5">
-                    <img src="https://cdn.discordapp.com/avatars/1255156533088747550/9b06d74c7ce55e48491cdf43a7b98116.webp?size=128" class="w-16 h-16 rounded-full border-2 border-blue-500">
-                    <div><h3 class="text-lg font-bold text-white">papuload</h3><p class="text-xs text-gray-500 mb-1">@papu</p><span class="text-[10px] font-bold text-blue-300 bg-blue-500/20 px-2 py-1 rounded">General Supervisor</span></div>
-                </div>
-                <div class="bg-[#0c0c0e] border border-white/5 rounded-2xl p-6 flex items-center gap-5">
-                    <img src="https://cdn.discordapp.com/avatars/1540296895296180266/dd910b3b596c77b00ec22c0dbb6f2c54.webp?size=128" class="w-16 h-16 rounded-full border-2 border-emerald-500">
-                    <div><h3 class="text-lg font-bold text-white">l_daniell</h3><p class="text-xs text-gray-500 mb-1">@Sr. Dani</p><span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 px-2 py-1 rounded">Executive</span></div>
-                </div>
-                <div class="bg-[#0c0c0e] border border-white/5 rounded-2xl p-6 flex items-center gap-5">
-                    <img src="https://cdn.discordapp.com/avatars/1538215937625428149/63097063ef8d4ef84aa123312bc3fa90.webp?size=128" class="w-16 h-16 rounded-full border-2 border-orange-500">
-                    <div><h3 class="text-lg font-bold text-white">noobie3423</h3><p class="text-xs text-gray-500 mb-1">@SOLAR</p><span class="text-[10px] font-bold text-orange-300 bg-orange-500/20 px-2 py-1 rounded">Staff Supervisor</span></div>
-                </div>
-            
-<!-- Trial Developer -->
-                <div class="bg-[#0c0c0e] border border-white/5 rounded-2xl p-6 flex items-center gap-5">
-                    <img src="https://cdn.discordapp.com/avatars/1090092613723488266/e22e68901f8c5e6ccaad6d930d666140.webp?size=128" class="w-16 h-16 rounded-full border-2 border-yellow-500 object-cover">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">king_tktok</h3>
-                        <p class="text-xs text-gray-500 mb-1">@king mvp.</p>
-                        <span class="text-[10px] font-bold text-yellow-300 bg-yellow-500/20 px-2 py-1 rounded">Trial Developer</span>
-                    </div>
-                </div></div>
+            <div id="staff-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <p class="text-sm text-gray-500 col-span-2 text-center">Loading team...</p>
+            </div>
         </div>
     </main>
+    <script>
+        async function loadStaff() {
+            try {
+                const res = await fetch('/api/staff');
+                const staff = await res.json();
+                const grid = document.getElementById('staff-grid');
+                
+                if (staff.length === 0) {
+                    grid.innerHTML = '<p class="text-sm text-gray-500 col-span-2 text-center">No staff members yet.</p>';
+                    return;
+                }
+
+                const roleColors = {
+                    'Founder': 'border-purple-500 text-purple-300 bg-purple-500/20',
+                    'General Supervisor': 'border-blue-500 text-blue-300 bg-blue-500/20',
+                    'Executive': 'border-emerald-500 text-emerald-300 bg-emerald-500/20',
+                    'Staff Supervisor': 'border-orange-500 text-orange-300 bg-orange-500/20',
+                    'Trial Developer': 'border-yellow-500 text-yellow-300 bg-yellow-500/20',
+                    'Developer': 'border-gray-500 text-gray-300 bg-gray-500/20'
+                };
+
+                grid.innerHTML = staff.map(member => {
+                    const color = roleColors[member.role] || 'border-gray-500 text-gray-300 bg-gray-500/20';
+                    return `
+                        <div class="bg-[#0c0c0e] border border-white/5 rounded-2xl p-6 flex items-center gap-5">
+                            <img src="${member.avatar_url}" class="w-16 h-16 rounded-full border-2 ${color.split(' ')[0]} object-cover">
+                            <div>
+                                <h3 class="text-lg font-bold text-white">${member.name}</h3>
+                                <p class="text-xs text-gray-500 mb-1">${member.username}</p>
+                                <span class="text-[10px] font-bold px-2 py-1 rounded border ${color}">${member.role}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) { console.error(e); }
+        }
+        loadStaff();
+    </script>
 </body>
 </html>
-
-

@@ -226,6 +226,66 @@ app.post('/admin/api/games/delete/:id', (req, res) => {
 // ==========================================
 // INICIO DEL SERVIDOR
 // ==========================================
+
+// ==========================================
+// SISTEMA DE STAFF
+// ==========================================
+app.get('/api/staff', (req, res) => {
+    try {
+        const staff = db.prepare('SELECT * FROM staff ORDER BY id ASC').all();
+        res.json(staff);
+    } catch (e) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
+app.get('/admin/staff', (req, res) => {
+    res.render('admin/staff');
+});
+
+app.get('/admin/api/staff', (req, res) => {
+    if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+    try {
+        const staff = db.prepare('SELECT * FROM staff ORDER BY id ASC').all();
+        res.json(staff);
+    } catch (e) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
+app.post('/admin/api/staff/add', (req, res) => {
+    if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+    const { name, username, role, avatar_url } = req.body;
+    try {
+        db.prepare('INSERT INTO staff (name, username, role, avatar_url) VALUES (?, ?, ?, ?)').run(name, username, role, avatar_url);
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
+app.post('/admin/api/staff/delete/:id', (req, res) => {
+    if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+    try {
+        db.prepare('DELETE FROM staff WHERE id = ?').run(req.params.id);
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
+app.post('/admin/api/staff/update-role/:id', (req, res) => {
+    if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+    const { role } = req.body;
+    try {
+        db.prepare('UPDATE staff SET role = ? WHERE id = ?').run(role, req.params.id);
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`🚀 Supreme Games Web running on http://localhost:${PORT}`);
 });
+

@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Staff | SUPREME GAMES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#050505] text-white p-10 min-h-screen">
+    <div class="max-w-5xl mx-auto">
+        <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-6">
+            <h1 class="text-2xl font-bold">Manage Staff</h1>
+            <a href="/admin" class="text-sm text-purple-400 hover:text-purple-300">&larr; Back to Dashboard</a>
+        </div>
+
+        <!-- Formulario para añadir miembro -->
+        <div class="bg-[#0c0c0e] border border-white/10 rounded-xl p-6 mb-10">
+            <h2 class="text-lg font-semibold mb-4">Add New Member</h2>
+            <form id="addStaffForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="text" id="name" placeholder="Display Name" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="text" id="username" placeholder="Discord Username (@)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="text" id="role" placeholder="Role (e.g. Founder)" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <input type="url" id="avatar_url" placeholder="Avatar Image URL" required class="bg-black border border-white/10 rounded-lg px-4 py-2 text-sm text-white">
+                <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg px-4 py-2 text-sm col-span-1 md:col-span-2">Add Member</button>
+            </form>
+        </div>
+
+        <!-- Lista de Staff -->
+        <div class="bg-[#0c0c0e] border border-white/10 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-white/5 text-gray-400 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-4">Member</th>
+                        <th class="px-6 py-4">Role</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="staffTable" class="divide-y divide-white/5">
+                    <!-- Se llena con JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadStaff() {
+            const res = await fetch('/admin/api/staff');
+            const staff = await res.json();
+            const tbody = document.getElementById('staffTable');
+            
+            if (staff.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="px-6 py-8 text-center text-gray-500">No staff members added yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = staff.map(member => `
+                <tr class="hover:bg-white/5">
+                    <td class="px-6 py-4 flex items-center gap-3">
+                        <img src="${member.avatar_url}" class="w-10 h-10 rounded-full border border-white/10 object-cover">
+                        <div>
+                            <p class="font-medium text-white">${member.name}</p>
+                            <p class="text-xs text-gray-500">${member.username}</p>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <select onchange="updateRole(${member.id}, this.value)" class="bg-black border border-white/10 rounded px-2 py-1 text-xs text-white">
+                            ${['Founder', 'General Supervisor', 'Executive', 'Staff Supervisor', 'Trial Developer', 'Developer'].map(role => 
+                                `<option value="${role}" ${member.role === role ? 'selected' : ''}>${role}</option>`
+                            ).join('')}
+                        </select>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="deleteStaff(${member.id})" class="text-red-500 hover:text-red-400 text-xs font-medium">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('addStaffForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const username = document.getElementById('username').value;
+            const role = document.getElementById('role').value;
+            const avatar_url = document.getElementById('avatar_url').value;
+
+            const res = await fetch('/admin/api/staff/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, username, role, avatar_url })
+            });
+
+            if (res.ok) {
+                e.target.reset();
+                loadStaff();
+            } else {
+                alert('Error adding member');
+            }
+        });
+
+        async function deleteStaff(id) {
+            if (!confirm('Delete this member?')) return;
+            await fetch(`/admin/api/staff/delete/${id}`, { method: 'POST' });
+            loadStaff();
+        }
+
+        async function updateRole(id, role) {
+            await fetch(`/admin/api/staff/update-role/${id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role })
+            });
+            loadStaff();
+        }
+
+        loadStaff();
+    </script>
+</body>
+</html>
