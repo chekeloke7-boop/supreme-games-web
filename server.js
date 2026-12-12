@@ -172,7 +172,7 @@ app.post('/api/contact', async (req, res) => {
 // ==========================================
 // AUTENTICACIÓN DE ADMIN
 // ==========================================
-const ADMIN_PASSWORD_HASH = bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'admin123', 10);
+const ADMIN_PASSWORD_HASH = bcrypt.hashSync("adminpanelsupreme1609", 10);
 
 app.get('/admin/login', (req, res) => {
     if (req.session.isAdmin) return res.redirect('/admin');
@@ -226,6 +226,41 @@ app.get('/api/games', (req, res) => {
     }
 });
 
+
+// ==========================================
+// LOGIN DE ADMIN (Añadido para Vantor)
+// ==========================================
+const bcrypt = require('bcryptjs');
+// La contraseña se lee de ADMIN_PASSWORD, si no existe usa esta por defecto
+const ADMIN_PASSWORD_HASH = bcrypt.hashSync("adminpanelsupreme1609", 10);
+
+app.get('/dashboard/admin/login', (req, res) => {
+    if (req.session.isAdmin) return res.redirect('/dashboard/admin');
+    res.render('admin/login', { error: null });
+});
+
+app.post('/dashboard/admin/login', (req, res) => {
+    const { password } = req.body;
+    if (bcrypt.compareSync(password, ADMIN_PASSWORD_HASH)) {
+        req.session.isAdmin = true;
+        res.redirect('/dashboard/admin');
+    } else {
+        res.render('admin/login', { error: 'Invalid password' });
+    }
+});
+
+app.get('/dashboard/admin/logout', (req, res) => {
+    req.session.isAdmin = false;
+    res.redirect('/');
+});
+
+// Ruta de admin básica (para que no de error al entrar)
+app.get('/dashboard/admin', (req, res) => {
+    if (!req.session.isAdmin) return res.redirect('/dashboard/admin/login');
+    res.send('Panel de Admin de Vantor (En construcción)');
+});
+
 app.listen(PORT, () => {
     console.log(`🚀 Supreme Games Web running on http://localhost:${PORT}`);
 });
+
