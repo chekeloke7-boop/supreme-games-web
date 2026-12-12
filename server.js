@@ -1,4 +1,6 @@
-﻿const express = require('express');
+﻿require('dotenv').config(); // <-- IMPORTANTE: Dotenv SIEMPRE al principio
+
+const express = require('express');
 const session = require('express-session');
 const passport = require('passport');
 const DiscordStrategy = require('passport-discord').Strategy;
@@ -6,7 +8,6 @@ const bcrypt = require('bcryptjs');
 const path = require('path');
 const db = require('./db');
 const { sendNotification } = require('./mailer');
-require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -32,10 +33,11 @@ app.use(passport.session());
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
 
+// Aquí usamos los nombres exactos de las variables que vas a poner en Render
 passport.use(new DiscordStrategy({
-    clientID: process.env.DISCORD_CLIENT_ID,
-    clientSecret: process.env.DISCORD_CLIENT_SECRET,
-    callbackURL: "http://localhost:3000/auth/discord/callback",
+    clientID: process.env.CLIENT_ID,
+    clientSecret: process.env.CLIENT_SECRET,
+    callbackURL: process.env.CALLBACK_URL || "http://localhost:3000/auth/discord/callback",
     scope: ['identify']
 }, (accessToken, refreshToken, profile, cb) => {
     return cb(null, profile);
@@ -77,7 +79,7 @@ app.post('/api/support', async (req, res) => {
     const { name, email, subject, category, description } = req.body;
     try {
         db.prepare('INSERT INTO support (name, email, subject, category, description) VALUES (?, ?, ?, ?, ?)').run(name, email, subject, category, description);
-        await sendNotification('Support Request', { Name: name, Email: email, Subject: subject, Category: category, Description: description });
+        if (sendNotification) await sendNotification('Support Request', { Name: name, Email: email, Subject: subject, Category: category, Description: description });
         res.status(200).json({ success: true, message: 'Support request sent.' });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error saving request.' });
@@ -88,7 +90,7 @@ app.post('/api/collaboration', async (req, res) => {
     const { name, roblox_user, email, specialty, experience, portfolio, message } = req.body;
     try {
         db.prepare('INSERT INTO collaborations (name, roblox_user, email, specialty, experience, portfolio, message) VALUES (?, ?, ?, ?, ?, ?, ?)').run(name, roblox_user, email, specialty, experience, portfolio, message);
-        await sendNotification('Collaboration Request', { Name: name, Roblox: roblox_user, Email: email, Specialty: specialty, Experience: experience, Portfolio: portfolio, Message: message });
+        if (sendNotification) await sendNotification('Collaboration Request', { Name: name, Roblox: roblox_user, Email: email, Specialty: specialty, Experience: experience, Portfolio: portfolio, Message: message });
         res.status(200).json({ success: true, message: 'Collaboration request sent.' });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error saving request.' });
@@ -99,7 +101,7 @@ app.post('/api/acquisition', async (req, res) => {
     const { game_name, game_link, roblox_user, description, price, reason, email } = req.body;
     try {
         db.prepare('INSERT INTO acquisitions (game_name, game_link, roblox_user, description, price, reason, email) VALUES (?, ?, ?, ?, ?, ?, ?)').run(game_name, game_link, roblox_user, description, price, reason, email);
-        await sendNotification('Game Acquisition Proposal', { Game: game_name, Link: game_link, Roblox: roblox_user, Price: price, Reason: reason, Email: email });
+        if (sendNotification) await sendNotification('Game Acquisition Proposal', { Game: game_name, Link: game_link, Roblox: roblox_user, Price: price, Reason: reason, Email: email });
         res.status(200).json({ success: true, message: 'Proposal sent.' });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error saving proposal.' });
@@ -110,7 +112,7 @@ app.post('/api/contact', async (req, res) => {
     const { name, email, subject, message } = req.body;
     try {
         db.prepare('INSERT INTO contacts (name, email, subject, message) VALUES (?, ?, ?, ?)').run(name, email, subject, message);
-        await sendNotification('Contact Message', { Name: name, Email: email, Subject: subject, Message: message });
+        if (sendNotification) await sendNotification('Contact Message', { Name: name, Email: email, Subject: subject, Message: message });
         res.status(200).json({ success: true, message: 'Message sent.' });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error sending message.' });
@@ -163,7 +165,6 @@ app.get('/admin', (req, res) => {
     res.render('admin/dashboard', { support, collabs, acquisitions, contacts });
 });
 
-// Iniciar servidor
 // API para obtener juegos
 app.get('/api/games', (req, res) => {
     try {
@@ -178,12 +179,3 @@ app.get('/api/games', (req, res) => {
 app.listen(PORT, () => {
     console.log(`🚀 Supreme Games Web running on http://localhost:${PORT}`);
 });
-
-
-
-
-
-
-
-
-
