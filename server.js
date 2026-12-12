@@ -93,7 +93,7 @@ app.get('/auth/logout', (req, res) => { req.logout(() => res.redirect('/')); });
 // ==========================================
 app.get('/api/games', (req, res) => {
     try {
-        const games = db.prepare("SELECT * FROM games ORDER BY created_at DESC").all().then(r => r.rows);
+        const games = db.prepare("SELECT * FROM games ORDER BY created_at DESC").all(); /* r => r.rows);
         res.json(games);
     } catch (e) {
         console.error(e);
@@ -183,10 +183,10 @@ app.use('/admin', (req, res, next) => {
 // ADMIN: DASHBOARD Y GESTIÓN DE JUEGOS
 // ==========================================
 app.get('/admin', (req, res) => {
-    const support = db.prepare("SELECT * FROM support ORDER BY created_at DESC").all().then(r => r.rows);
-    const collabs = db.prepare("SELECT * FROM collaborations ORDER BY created_at DESC").all().then(r => r.rows);
-    const acquisitions = db.prepare("SELECT * FROM acquisitions ORDER BY created_at DESC").all().then(r => r.rows);
-    const contacts = db.prepare("SELECT * FROM contacts ORDER BY created_at DESC").all().then(r => r.rows);
+    const support = db.prepare("SELECT * FROM support ORDER BY created_at DESC").all(); /* r => r.rows);
+    const collabs = db.prepare("SELECT * FROM collaborations ORDER BY created_at DESC").all(); /* r => r.rows);
+    const acquisitions = db.prepare("SELECT * FROM acquisitions ORDER BY created_at DESC").all(); /* r => r.rows);
+    const contacts = db.prepare("SELECT * FROM contacts ORDER BY created_at DESC").all(); /* r => r.rows);
     res.render('admin/dashboard', { support, collabs, acquisitions, contacts });
 });
 
@@ -196,7 +196,7 @@ app.get('/admin/games', (req, res) => {
 
 app.get('/admin/api/games', (req, res) => {
     try {
-        const games = db.prepare("SELECT * FROM games ORDER BY created_at DESC").all().then(r => r.rows);
+        const games = db.prepare("SELECT * FROM games ORDER BY created_at DESC").all(); /* r => r.rows);
         res.json(games);
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -232,7 +232,7 @@ app.post('/admin/api/games/delete/:id', (req, res) => {
 // ==========================================
 app.get('/api/staff', (req, res) => {
     try {
-        const staff = db.prepare("SELECT * FROM staff ORDER BY id ASC").all().then(r => r.rows);
+        const staff = db.prepare("SELECT * FROM staff ORDER BY id ASC").all(); /* r => r.rows);
         res.json(staff);
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -246,7 +246,7 @@ app.get('/admin/staff', (req, res) => {
 app.get('/admin/api/staff', (req, res) => {
     if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
     try {
-        const staff = db.prepare("SELECT * FROM staff ORDER BY id ASC").all().then(r => r.rows);
+        const staff = db.prepare("SELECT * FROM staff ORDER BY id ASC").all(); /* r => r.rows);
         res.json(staff);
     } catch (e) {
         res.status(500).json({ error: 'Database error' });
@@ -301,6 +301,8 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
     console.log(`🚀 Supreme Games Web running on http://localhost:${PORT}`);
 });
+
+
 
 
 
