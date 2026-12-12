@@ -1,12 +1,12 @@
-﻿require('dotenv').config(); // <-- IMPORTANTE: Dotenv SIEMPRE al principio
+﻿require('dotenv').config();
 
 const express = require('express');
-const axios = require('axios');
 const session = require('express-session');
 const passport = require('passport');
 const DiscordStrategy = require('passport-discord').Strategy;
 const bcrypt = require('bcryptjs');
 const path = require('path');
+const axios = require('axios');
 const db = require('./db');
 const { sendNotification } = require('./mailer');
 
@@ -34,11 +34,10 @@ app.use(passport.session());
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
 
-// Aquí usamos los nombres exactos de las variables que vas a poner en Render
 passport.use(new DiscordStrategy({
     clientID: process.env.CLIENT_ID,
     clientSecret: process.env.CLIENT_SECRET,
-    callbackURL: process.env.CALLBACK_URL || "http://localhost:3000/auth/discord/callback",
+    callbackURL: process.env.CALLBACK_URL || "http://localhost:3000/auth/callback",
     scope: ['identify']
 }, (accessToken, refreshToken, profile, cb) => {
     return cb(null, profile);
@@ -70,8 +69,58 @@ app.get('/cookies', (req, res) => res.render('cookies'));
 // RUTAS DE AUTENTICACIÓN (DISCORD)
 // ==========================================
 app.get('/auth/discord', passport.authenticate('discord'));
-app.get('/auth/discord/callback', passport.authenticate('discord', { failureRedirect: '/' }), (req, res) => res.redirect('/'));
-app.get('/auth/logout', (req, res) => { req.logout(() => res.redirect('/')); });
+
+// Acepta tanto /auth/discord/callback como /auth/callback
+app.get(['/auth/discord/callback', '/auth/callback'], 
+    passport.authenticate('discord', { failureRedirect: '/' }), 
+    (req, res) => res.redirect('/dashboard') // Redirige al dashboard tras loguearse
+);
+
+app.get('/auth/logout', (req, res) => { 
+    req.logout(() => res.redirect('/')); 
+});
+
+// ==========================================
+// RUTAS DEL DASHBOARD
+// ==========================================
+app.get('/dashboard', (req, res) => {
+    if (!req.user) return res.redirect('/auth/discord');
+    const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
+    res.render('dashboard', { user: req.user, guilds: adminGuilds });
+});
+
+app.get('/dashboard/stats', async (req, res) => {
+    if (!req.user) return res.redirect('/');
+    
+    const guild = req.user.guilds.find(g => (g.permissions & 0x8) === 0x8);
+    if (!guild) return res.redirect('/dashboard');
+
+    let stats = { memberCount: 0, openTickets: 0, autoresponders: 0 };
+
+    try {
+        const response = await axios.get(`https://discord.com/api/v10/guilds/${guild.id}?with_counts=true`, {
+            headers: {
+                Authorization: `Bot ${process.env.DISCORD_TOKEN}`
+            }
+        });
+        
+        stats.memberCount = response.data.approximate_member_count || guild.memberCount || 0;
+        stats.openTickets = 0; 
+        stats.autoresponders = 0;
+    } catch (error) {
+        console.error("Error al consultar la API de Discord:", error.message);
+        stats.memberCount = guild.memberCount || 0; 
+    }
+
+    res.render('dashboard-stats', { user: req.user, guild, stats });
+});
+
+app.get('/dashboard/settings', (req, res) => {
+    if (!req.user) return res.redirect('/');
+    const guild = req.user.guilds.find(g => (g.permissions & 0x8) === 0x8);
+    if (!guild) return res.redirect('/dashboard');
+    res.render('dashboard-settings', { user: req.user, guild, managerRoles: [] });
+});
 
 // ==========================================
 // RUTAS POST (FORMULARIOS)
@@ -175,31 +224,6 @@ app.get('/api/games', (req, res) => {
         console.error(e);
         res.status(500).json({ error: 'Database error' });
     }
-});
-
-
-// Ruta de Estadísticas del Dashboard
-app.get('/dashboard/stats', async (req, res) => {
-    if (!req.user) return res.redirect('/');
-    
-    // Cogemos el primer servidor donde el usuario es Admin
-    const guild = req.user.guilds.find(g => (g.permissions & 0x8) === 0x8);
-    if (!guild) return res.redirect('/dashboard');
-
-    let stats = { memberCount: 0, openTickets: 0, autoresponders: 0 };
-
-    try {
-        // Petición a la API del bot
-        const response = await axios.get(`http://localhost:3001/api/stats/${guild.id}`);
-        if (response.data.success) {
-            stats = response.data.data;
-        }
-    } catch (error) {
-        console.error("Error al conectar con la API del bot:", error.message);
-        // Si falla, mostramos los datos en 0
-    }
-
-    res.render('dashboard-stats', { user: req.user, guild, stats });
 });
 
 app.listen(PORT, () => {
