@@ -5,18 +5,20 @@ const path = require('path');
 
 let db;
 
-// Si hay variables de Turso, usamos Turso. Si no, usamos SQLite local.
 if (process.env.TURSO_URL && process.env.TURSO_TOKEN) {
     const client = createClient({
         url: process.env.TURSO_URL,
         authToken: process.env.TURSO_TOKEN
     });
     
-    // Creamos una capa de compatibilidad para que el código que usa db.execute siga funcionando
     db = {
         execute: async (query) => {
             if (typeof query === 'string') return await client.execute(query);
             return await client.execute(query);
+        },
+        exec: async (sql) => {
+            // Turso no tiene exec directo, así que ejecutamos el bloque como un batch
+            await client.batch([sql], "write");
         },
         prepare: (sql) => ({
             run: async (...args) => await client.execute({ sql, args }),
@@ -29,14 +31,14 @@ if (process.env.TURSO_URL && process.env.TURSO_TOKEN) {
     const dbPath = path.join(__dirname, 'supreme.db');
     const sqlite = new Database(dbPath);
     
-    // Creamos la capa de compatibilidad para better-sqlite3
     db = {
         execute: async (query) => {
             if (typeof query === 'string') return sqlite.prepare(query).all();
             return sqlite.prepare(query.sql).run(...(query.args || []));
         },
+        exec: (sql) => sqlite.exec(sql),
         prepare: (sql) => sqlite.prepare(sql),
-        _sqlite: sqlite // Para acceso directo si se necesita
+        _sqlite: sqlite
     };
     console.log("✅ Conectado a SQLite local");
     
